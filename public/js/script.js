@@ -1,8 +1,85 @@
-// Bootstrap form validation + UI micro-interactions
+// Bootstrap form validation + UI micro-interactions & navigation transitions
 (() => {
     'use strict'
 
-    // 1. Bootstrap validation
+    // 1. Top route-loading bar & page exit/redirect cleanup
+    const routeLoader = document.createElement('div');
+    routeLoader.className = 'route-loader-bar';
+    document.body.appendChild(routeLoader);
+
+    const startRouteLoader = () => {
+      routeLoader.classList.add('is-loading');
+    };
+
+    const resetTransitionState = () => {
+      document.body.classList.remove('page-leaving');
+      routeLoader.classList.remove('is-loading');
+      document.querySelectorAll('.btn.btn-loading').forEach(btn => {
+        btn.classList.remove('btn-loading');
+      });
+    };
+
+    // Ensure browser Back/Forward (bfcache) restores cleanly
+    window.addEventListener('pageshow', resetTransitionState);
+
+    // 2. Highlight active navbar tab based on current route
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    document.querySelectorAll('.navbar-nav .nav-link').forEach(link => {
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('#')) return;
+      const linkPath = href.replace(/\/+$/, '') || '/';
+      if (currentPath === linkPath) {
+        link.classList.add('active-nav');
+      }
+    });
+
+    // 3. Smooth dynamic page transition on internal link clicks
+    const supportsViewTransition = CSS.supports && CSS.supports('view-transition-name: none');
+    document.addEventListener('click', event => {
+      const anchor = event.target.closest('a[href]');
+      if (!anchor) return;
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        anchor.target === '_blank' ||
+        anchor.hasAttribute('download')
+      ) {
+        return;
+      }
+
+      const rawHref = anchor.getAttribute('href');
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) {
+        return;
+      }
+
+      let destUrl;
+      try {
+        destUrl = new URL(anchor.href, window.location.origin);
+      } catch {
+        return;
+      }
+      if (destUrl.origin !== window.location.origin) return;
+      if (destUrl.pathname === window.location.pathname && destUrl.search === window.location.search && destUrl.hash) {
+        return;
+      }
+
+      startRouteLoader();
+
+      // Let native @view-transition handle cross-document animation when supported
+      if (!supportsViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        event.preventDefault();
+        document.body.classList.add('page-leaving');
+        setTimeout(() => {
+          window.location.href = destUrl.href;
+        }, 160);
+      }
+    });
+
+    // 4. Bootstrap validation + dynamic redirect loading state on form submit
     const forms = document.querySelectorAll('.needs-validation');
     Array.from(forms).forEach(form => {
       form.addEventListener('submit', event => {
@@ -14,7 +91,19 @@
       }, false);
     });
 
-    // 2. Scroll progress bar & navbar scroll glass effect & back-to-top button
+    document.addEventListener('submit', event => {
+      const form = event.target;
+      if (!form || event.defaultPrevented) return;
+      if (form.classList.contains('needs-validation') && !form.checkValidity()) return;
+
+      startRouteLoader();
+      const submitBtn = event.submitter || form.querySelector('button[type="submit"], button:not([type])');
+      if (submitBtn && submitBtn.classList.contains('btn')) {
+        submitBtn.classList.add('btn-loading');
+      }
+    });
+
+    // 5. Scroll progress bar, navbar glass effect & back-to-top button
     const navbar = document.querySelector('.navbar');
     const progressBar = document.createElement('div');
     progressBar.className = 'scroll-progress-bar';
@@ -46,7 +135,7 @@
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
 
-    // 3. Scroll-reveal animations via IntersectionObserver
+    // 6. Scroll-reveal animations via IntersectionObserver
     const revealTargets = document.querySelectorAll(
       '.home-section, .listing-card, .feature-box, .cta-banner, .show-card'
     );
@@ -65,7 +154,6 @@
 
       revealTargets.forEach((el, idx) => {
         el.classList.add('reveal-on-scroll');
-        // Subtle stagger for cards in a grid
         if (el.classList.contains('listing-card') || el.classList.contains('feature-box')) {
           el.style.transitionDelay = `${(idx % 6) * 45}ms`;
         }
@@ -73,7 +161,7 @@
       });
     }
 
-    // 4. Active state toggle on listings filter bar
+    // 7. Active state toggle on listings filter bar
     const filterItems = document.querySelectorAll('#filters .filter');
     if (filterItems.length > 0) {
       filterItems.forEach(item => {
@@ -84,7 +172,20 @@
       });
     }
 
-    // 5. Tactile ripple feedback on buttons
+    // 8. Browser tab switch dynamic title & return pulse
+    const originalTitle = document.title;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        document.title = 'WanderLust — Your next stay awaits';
+        document.body.classList.remove('tab-returned');
+      } else {
+        document.title = originalTitle;
+        document.body.classList.add('tab-returned');
+        setTimeout(() => document.body.classList.remove('tab-returned'), 700);
+      }
+    });
+
+    // 9. Tactile ripple feedback on buttons
     document.addEventListener('click', event => {
       const btn = event.target.closest('.btn');
       if (!btn) return;

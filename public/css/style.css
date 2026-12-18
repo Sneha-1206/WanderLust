@@ -334,6 +334,10 @@ body{
    ========================================================= */
 html{
     scroll-behavior: smooth;
+    overflow-x: clip;
+}
+body{
+    overflow-x: clip;
 }
 
 ::selection{
@@ -354,19 +358,19 @@ html{
     pointer-events: none;
 }
 
-/* Smooth page content entry */
+/* Smooth page content entry (right-to-left) */
 .container{
-    animation: pageFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: pageSlideLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes pageFadeUp{
+@keyframes pageSlideLeft{
     from{
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateX(24px);
     }
     to{
         opacity: 1;
-        transform: translateY(0);
+        transform: translateX(0);
     }
 }
 
@@ -400,7 +404,7 @@ html{
     background-color: #fe424d;
     border-radius: 2px;
     transform: scaleX(0);
-    transform-origin: center;
+    transform-origin: right;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .navbar-nav .nav-link:hover{
@@ -472,11 +476,11 @@ html{
 @keyframes heroFadeSlide{
     from{
         opacity: 0;
-        transform: translateY(16px);
+        transform: translateX(24px);
     }
     to{
         opacity: 1;
-        transform: translateY(0);
+        transform: translateX(0);
     }
 }
 
@@ -556,29 +560,29 @@ html{
     color: #ffffff;
 }
 
-/* Scroll reveal utility */
+/* Scroll reveal utility (right-to-left) */
 .reveal-on-scroll{
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateX(28px);
     transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reveal-on-scroll.is-visible{
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(0);
 }
 
-/* Flash alert smooth entrance */
+/* Flash alert smooth entrance (right-to-left) */
 .alert{
-    animation: alertSlideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: alertSlideLeft 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes alertSlideDown{
+@keyframes alertSlideLeft{
     from{
         opacity: 0;
-        transform: translateY(-10px);
+        transform: translateX(20px);
     }
     to{
         opacity: 1;
-        transform: translateY(0);
+        transform: translateX(0);
     }
 }
 
@@ -652,4 +656,98 @@ html{
         opacity: 1;
         transform: none;
     }
+}
+
+/* =========================================================
+   Dynamic Page / Tab Navigation & Redirect Transitions
+   ========================================================= */
+
+/* Native Cross-Document View Transitions (Chrome/Edge/Safari 18.2+) */
+@view-transition{
+    navigation: auto;
+}
+::view-transition-old(root){
+    animation: vtFadeOut 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+::view-transition-new(root){
+    animation: vtFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vtFadeOut{
+    from{ opacity: 1; transform: translateX(0); }
+    to{ opacity: 0; transform: translateX(-24px); }
+}
+@keyframes vtFadeIn{
+    from{ opacity: 0; transform: translateX(24px); }
+    to{ opacity: 1; transform: translateX(0); }
+}
+
+/* Universal JS page exit transition (right-to-left) */
+body.page-leaving .container{
+    opacity: 0;
+    transform: translateX(-24px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+/* Top animated loading bar during route change / form redirect */
+.route-loader-bar{
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #fe424d 0%, #ff8a92 50%, #fe424d 100%);
+    background-size: 200% 100%;
+    z-index: 2500;
+    opacity: 0;
+    pointer-events: none;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.route-loader-bar.is-loading{
+    opacity: 1;
+    width: 82%;
+    animation: loaderShimmer 1s linear infinite;
+}
+@keyframes loaderShimmer{
+    from{ background-position: 200% 0; }
+    to{ background-position: 0% 0; }
+}
+
+/* Active navbar tab indicator */
+.navbar-nav .nav-link.active-nav{
+    color: #fe424d !important;
+    font-weight: 600;
+}
+.navbar-nav .nav-link.active-nav::after{
+    transform: scaleX(1);
+}
+
+/* Button loading state during form submit / redirect */
+.btn.btn-loading{
+    pointer-events: none;
+    opacity: 0.85;
+}
+.btn.btn-loading::after{
+    content: "";
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-left: 0.5rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    vertical-align: -0.12em;
+    animation: btnSpin 0.65s linear infinite;
+}
+@keyframes btnSpin{
+    to{ transform: rotate(360deg); }
+}
+
+/* Subtle refresh pulse when returning from another browser tab */
+body.tab-returned .navbar-brand .fa-compass{
+    animation: compassReturn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes compassReturn{
+    0%{ transform: rotate(0deg) scale(1); }
+    50%{ transform: rotate(25deg) scale(1.12); }
+    100%{ transform: rotate(0deg) scale(1); }
 }
