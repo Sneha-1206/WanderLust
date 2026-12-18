@@ -1,10 +1,17 @@
 <style>
-  .search-btn{
-      background-color: #fe424d;
-      color:white;
-      border-radius: 25px;
-      padding: 0 1rem 0 1rem;
-  }
+.search-btn {
+    background-color: #fe424d;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 0.6rem 1.3rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
   .search-btn:hover{
       background-color: #fe424d;
       color:white;
@@ -21,7 +28,10 @@
 </style>
 <nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
   <div class="container-fluid">
-    <a class="navbar-brand" href="/listings"><i class="fa-regular fa-compass"></i></a>
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      <i class="fa-regular fa-compass"></i>
+      <span class="fw-bold" style="color:#fe424d;">WanderLust</span>
+    </a>
     <button class="navbar-toggler" 
     type="button" 
     data-bs-toggle="collapse" 
@@ -45,10 +55,11 @@
       </div>
       <div class="navbar-nav ms-auto">
         <a class="nav-link" href="/listings/new">Airbnb your home</a>
-        <% if(!currUser){%>
+        <% const currentUser = typeof currUser !== "undefined" ? currUser : null; %>
+        <% if(!currentUser){%>
           <a class="nav-link" href="/users/signup"><b>Sign Up</b></a>
           <a class="nav-link" href="/users/login"><b>Log in</b></a>
-        <%}%><% if(currUser){ %>
+        <% } else { %>
         <a class="nav-link" href="/users/logout"><b>Log out</b></a>
         <% } %>
       </div>

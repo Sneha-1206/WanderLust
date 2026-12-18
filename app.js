@@ -15,6 +15,7 @@ const flash=require('connect-flash');
 const passport = require('passport');
 const LocalStrategy = require('passport-local');
 const User = require('./models/user.js');
+const Listing = require('./models/listing.js');
 
 const listingRouter= require('./routes/listing.js');
 const reviewRouter = require('./routes/review.js');
@@ -63,10 +64,12 @@ const sessionOptions={
     },
 };
 
-app.get("/",(req,res)=>{
-    res.redirect("/listings");
+app.use((req,res,next)=>{
+    res.locals.success=[];
+    res.locals.error=[];
+    res.locals.currUser=null;
+    next();
 });
-
 
 app.use(session(sessionOptions));
 app.use(flash());
@@ -81,8 +84,18 @@ passport.deserializeUser(User.deserializeUser());
 app.use((req,res,next)=>{
     res.locals.success=req.flash("success");
     res.locals.error=req.flash("error");
-    res.locals.currUser=req.user;
+    res.locals.currUser=req.user || null;
     next();
+});
+
+app.get("/",async(req,res)=>{
+    let featuredListings = [];
+    try{
+        featuredListings = await Listing.find({}).limit(3);
+    }catch(err){
+        featuredListings = [];
+    }
+    res.render("home.ejs",{featuredListings});
 });
 
 // app.get("/demouser",async(req,res)=>{
@@ -104,7 +117,10 @@ app.all("/{*splat}",(req,res,next)=>{
 });
 app.use((err,req,res,next)=>{
     let {status=500,message="Something went wrong"}=err;
-    res.render("error.ejs",{status,message});
+    res.locals.success=res.locals.success || [];
+    res.locals.error=res.locals.error || [];
+    res.locals.currUser=res.locals.currUser || req.user || null;
+    res.status(status).render("error.ejs",{status,message});
     //res.status(status).send(message);
 });
 app.listen(port,()=>{

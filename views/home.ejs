@@ -1,0 +1,177 @@
+<% layout("/layouts/boilerplate") -%>
+
+<section class="hero-section my-4">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-logo-badge mb-3">
+      <span class="hero-logo-icon">
+        <i class="fa-regular fa-compass"></i>
+      </span>
+      <span class="hero-logo-text">WanderLust</span>
+    </div>
+
+    <h1 class="hero-title">
+      Discover stays that turn every trip into a story.
+    </h1>
+    <p class="hero-subtitle">
+      Explore handpicked cottages, mountain retreats, city lofts, and coastal villas—complete with interactive maps and trusted guest reviews.
+    </p>
+
+    <div class="hero-actions">
+      <a href="/listings" class="btn hero-btn-primary">
+        <i class="fa-solid fa-magnifying-glass me-2"></i>Explore Stays
+      </a>
+      <a href="/listings/new" class="btn hero-btn-secondary">
+        <i class="fa-solid fa-house-chimney me-2"></i>List Your Property
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat-item">
+        <i class="fa-solid fa-map-location-dot"></i>
+        <span>Interactive Mapbox Locations</span>
+      </div>
+      <div class="hero-stat-item">
+        <i class="fa-solid fa-star"></i>
+        <span>Verified Guest Reviews</span>
+      </div>
+      <div class="hero-stat-item">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Trusted Local Hosts</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="home-section my-5">
+  <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+    <div>
+      <span class="section-eyebrow">CURATED VIBES</span>
+      <h2 class="section-heading mb-0">Browse by travel style</h2>
+    </div>
+    <a href="/listings" class="section-link">View all stays <i class="fa-solid fa-arrow-right ms-1"></i></a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/listings" class="category-pill-card">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <span>Beachfront</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/listings" class="category-pill-card">
+        <i class="fa-solid fa-mountain"></i>
+        <span>Mountains</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/listings" class="category-pill-card">
+        <i class="fa-solid fa-mountain-city"></i>
+        <span>Iconic Cities</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/listings" class="category-pill-card">
+        <i class="fa-brands fa-fort-awesome"></i>
+        <span>Castles</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/listings" class="category-pill-card">
+        <i class="fa-solid fa-campground"></i>
+        <span>Camping</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/listings" class="category-pill-card">
+        <i class="fa-regular fa-snowflake"></i>
+        <span>Arctic</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<% if (featuredListings && featuredListings.length > 0) { %>
+<section class="home-section my-5">
+  <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+    <div>
+      <span class="section-eyebrow">HANDPICKED FOR YOU</span>
+      <h2 class="section-heading mb-0">Featured Stays</h2>
+    </div>
+    <a href="/listings" class="section-link">Explore all <i class="fa-solid fa-arrow-right ms-1"></i></a>
+  </div>
+
+  <div class="row row-cols-lg-3 row-cols-md-2 row-cols-1 g-4">
+    <% for (let listing of featuredListings) { %>
+      <div class="col">
+        <a href="/listings/<%= listing._id %>" class="listing-link">
+          <div class="card listing-card featured-stay-card h-100">
+            <img
+              src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=800&q=60' %>"
+              class="card-img-top"
+              alt="<%= listing.title %>"
+              style="height: 18rem;"
+            >
+            <div class="card-body mt-2">
+              <p class="card-text mb-1">
+                <b><%= listing.title %></b>
+              </p>
+              <p class="text-muted small mb-1">
+                <i class="fa-solid fa-location-dot me-1"></i><%= listing.location %>, <%= listing.country %>
+              </p>
+              <p class="card-text fw-semibold">
+                &#8377;<%= listing.price.toLocaleString("en-IN") %> <span class="fw-normal text-muted">/ night</span>
+              </p>
+            </div>
+          </div>
+        </a>
+      </div>
+    <% } %>
+  </div>
+</section>
+<% } %>
+
+<section class="home-section my-5">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="feature-box">
+        <div class="feature-icon"><i class="fa-solid fa-compass-drafting"></i></div>
+        <h5>Effortless Discovery</h5>
+        <p class="text-muted mb-0">Browse unique homes around the globe with transparent nightly pricing and instant tax previews.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-box">
+        <div class="feature-icon"><i class="fa-solid fa-location-crosshairs"></i></div>
+        <h5>Pinpoint Locations</h5>
+        <p class="text-muted mb-0">Every listing comes with an interactive Mapbox map so you know the exact neighborhood vibe.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-box">
+        <div class="feature-icon"><i class="fa-solid fa-comments"></i></div>
+        <h5>Real Reviews</h5>
+        <p class="text-muted mb-0">Read honest ratings and reviews from fellow travelers before you book your next getaway.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner my-5">
+  <div class="cta-banner-content">
+    <div>
+      <h3 class="mb-2">Ready to share your space with travelers?</h3>
+      <p class="mb-0 text-light opacity-75">Create an account in seconds and publish your listing with photos and live map coordinates.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <% if (typeof currUser === "undefined" || !currUser) { %>
+        <a href="/users/signup" class="btn hero-btn-primary">Get Started</a>
+        <a href="/users/login" class="btn hero-btn-secondary">Log In</a>
+      <% } else { %>
+        <a href="/listings/new" class="btn hero-btn-primary">Host a Stay</a>
+        <a href="/listings" class="btn hero-btn-secondary">Browse Listings</a>
+      <% } %>
+    </div>
+  </div>
+</section>
